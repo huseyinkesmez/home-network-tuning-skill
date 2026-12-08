@@ -81,6 +81,24 @@ Claude: Filled in everything except the password. Type it and press
 
 And at the end you get a report: what changed, what was rolled back, and **how to undo each change yourself**.
 
+### ↩️ An undo button for your router
+
+Routers have no Ctrl+Z. This skill adds one.
+
+Before every change, Claude writes it into a **change log** on your computer (`~/home-network-changes.md`): the menu path, the exact old value, the new value, why, and the before/after numbers. Passwords are never written down.
+
+Then, today or three weeks later, in any Claude session:
+
+| You say | Claude does |
+|---|---|
+| "Undo the last change" | Restores the newest active change |
+| "Undo #2" | Restores only that change |
+| "Put everything back" | Restores every active change, newest first |
+
+Each rollback works the same way: Claude shows what will be restored, waits for your OK, puts back the **exact old value from the log**, reloads the panel to confirm it stuck, and measures again. Created things (a TV network, a QoS rule) get disabled or deleted. If the router offers a config backup, Claude suggests you download it before the first change, as a last-resort safety net.
+
+The log is plain text, so you can undo everything by hand too, without Claude. See the [template and a real example](references/change-log-template.md).
+
 ### 📁 Repo layout
 
 | Path | What's inside |
@@ -88,6 +106,7 @@ And at the end you get a report: what changed, what was rolled back, and **how t
 | [`SKILL.md`](SKILL.md) | The brain: the workflow and the rules Claude follows |
 | [`scripts/measure.sh`](scripts/measure.sh) | One command for DNS comparison, ping and a speed test with latency under load (macOS/Linux) |
 | [`references/routers/`](references/routers/) | Per-model notes: exact menu paths and what was tested |
+| [`references/change-log-template.md`](references/change-log-template.md) | The change log format, with a real example |
 
 Run the measurement script on its own:
 
@@ -102,7 +121,7 @@ bash scripts/measure.sh 193.192.98.8    # also compare your ISP's resolver
 
 **Do I need a Mac?** No. `measure.sh` runs on macOS and Linux, and SKILL.md also lists the Windows commands. The speed test is built in only on macOS 12+. Elsewhere Claude uses a web-based bufferbloat test.
 
-**Can it break my internet?** Every change needs your OK, and the old values are recorded first. The risky stuff (reset, firmware, WAN) is off-limits unless you ask.
+**Can it break my internet?** Every change needs your OK, and the old value is logged first, so any change can be undone. The risky stuff (reset, firmware, WAN) is off-limits unless you ask.
 
 ### 🤝 Add your router
 
@@ -185,6 +204,24 @@ Claude: Şifre dışında her şeyi doldurdum. Şifreyi yaz ve SSID6
 
 Sonunda bir rapor alırsın: neyin değiştiği, neyin geri alındığı ve **her değişikliği kendin nasıl geri alacağın**.
 
+### ↩️ Modemine bir "geri al" tuşu
+
+Modemlerde Ctrl+Z yok. Bu skill bir tane ekliyor.
+
+Claude her değişiklikten önce onu bilgisayarındaki bir **değişiklik kaydına** yazıyor (`~/home-network-changes.md`): menü yolu, tam olarak eski değer, yeni değer, neden yapıldığı ve önce/sonra ölçümleri. Şifreler asla yazılmıyor.
+
+Sonra ister bugün ister üç hafta sonra, herhangi bir Claude oturumunda:
+
+| Sen dersin ki | Claude ne yapar |
+|---|---|
+| "Son değişikliği geri al" | Aktif olan en son değişikliği geri yükler |
+| "2 numarayı geri al" | Sadece o değişikliği geri yükler |
+| "Her şeyi eski haline getir" | Aktif olan bütün değişiklikleri en yeniden başlayarak geri yükler |
+
+Her geri alma aynı şekilde işliyor: Claude neyi geri yükleyeceğini gösteriyor, onayını bekliyor, **kayıttaki eski değeri birebir** geri yazıyor, paneli yenileyip değerin gerçekten geri geldiğini kontrol ediyor ve tekrar ölçüyor. Sonradan oluşturulan şeyler (TV ağı, QoS kuralı) kapatılıyor ya da siliniyor. Modemde ayar yedeği alma seçeneği varsa Claude ilk değişiklikten önce yedeği indirmeni öneriyor, en son çare olarak.
+
+Kayıt düz bir metin dosyası, yani istersen her şeyi Claude olmadan elle de geri alabilirsin. [Şablon ve gerçek bir örnek](references/change-log-template.md) burada.
+
 ### 📁 Repo yapısı
 
 | Yol | İçinde ne var |
@@ -192,6 +229,7 @@ Sonunda bir rapor alırsın: neyin değiştiği, neyin geri alındığı ve **he
 | [`SKILL.md`](SKILL.md) | Beyin: Claude'un izlediği adımlar ve kurallar |
 | [`scripts/measure.sh`](scripts/measure.sh) | Tek komutla DNS karşılaştırması, ping ve yük altında gecikmeli hız testi (macOS/Linux) |
 | [`references/routers/`](references/routers/) | Modele özel notlar: menü yolları ve test sonuçları |
+| [`references/change-log-template.md`](references/change-log-template.md) | Değişiklik kaydının formatı ve gerçek bir örnek |
 
 Ölçüm scriptini tek başına da çalıştırabilirsin:
 
@@ -206,7 +244,7 @@ bash scripts/measure.sh 193.192.98.8    # operatörün DNS'ini de karşılaştı
 
 **Mac gerekli mi?** Hayır. `measure.sh` macOS ve Linux'ta çalışıyor, SKILL.md'de Windows komutları da var. Hız testi sadece macOS 12 ve sonrasında yerleşik. Diğer sistemlerde Claude web tabanlı bir bufferbloat testi kullanıyor.
 
-**İnternetimi bozabilir mi?** Her değişiklik senin onayını istiyor ve eski değerler önceden kaydediliyor. Riskli işler (fabrika ayarı, yazılım, WAN) sen istemedikçe yasak.
+**İnternetimi bozabilir mi?** Her değişiklik senin onayını istiyor ve eski değer önceden kayda geçiyor, yani her değişiklik geri alınabilir. Riskli işler (fabrika ayarı, yazılım, WAN) sen istemedikçe yasak.
 
 ### 🤝 Kendi modemini ekle
 

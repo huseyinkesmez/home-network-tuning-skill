@@ -1,6 +1,6 @@
 ---
 name: home-network-tuning
-description: Diagnose and tune a home internet / Wi-Fi setup through the router's web panel, measuring before and after every change and rolling back what doesn't help. Use when someone asks to speed up their internet, fix Wi-Fi drops, set up a smart TV / streaming box / console on Wi-Fi, create a separate network for a device, or review router settings — in any language (e.g. "internetimi hızlandır", "TV'nin Wi-Fi'ı kopuyor").
+description: Diagnose and tune a home internet / Wi-Fi setup through the router's web panel, measuring before and after every change, logging each change, and rolling back what doesn't help. Use when someone asks to speed up their internet, fix Wi-Fi drops, set up a smart TV / streaming box / console on Wi-Fi, create a separate network for a device, review router settings, or undo earlier router changes — in any language (e.g. "internetimi hızlandır", "TV'nin Wi-Fi'ı kopuyor", "modem ayarlarını geri al").
 ---
 
 # Home network tuning
@@ -12,7 +12,7 @@ Make a home connection better **without making it worse**. Most "speed up your i
 ## Ground rules (always)
 
 1. **Measure before you change anything.** No measurement, no change.
-2. **Write down the old value before every change** (setting, page, old value, new value), so it can be restored exactly. Keep this list in the conversation.
+2. **Log every change before making it**, in the change log file (see *Change log & rollback*), so it can be undone exactly, even in a later session.
 3. **Ask before each router change.** Say what you will change, from what to what, and why. Wait for a yes. One "yes" covers that change only.
 4. **The person types every password themselves**: the router admin password and any Wi-Fi password. Never type, guess or suggest default admin passwords. If a password becomes visible on screen, don't repeat it. Mention it if it is weak.
 5. **Don't touch the main Wi-Fi network's name or password** unless asked. Changing either disconnects every device in the house.
@@ -53,6 +53,46 @@ Summarise the findings for the person in plain words before proposing anything.
 2. Ask the person to log in themselves. Wait.
 3. Identify the router model and firmware (login page, footer, or status page). If `references/routers/<model>.md` exists, read it first: it lists menu paths and what was already tested on that router.
 4. Read the current state **before** changing anything: Wi-Fi bands, channels, channel width, network names (SSIDs), DNS/DHCP, QoS. Note the original values.
+5. If the panel has a **configuration backup / export** option, suggest the person download it before the first change (ask first; it is a file download). Tell them it may contain passwords, so they should keep it private and never upload or share it.
+
+## Change log & rollback
+
+Every change goes into a change log file on the person's computer, so any of it can be undone later, by Claude in another session or by the person by hand.
+
+**Where:** `~/home-network-changes.md`, unless the person picks another place. Never put it inside a git repository. If the file already exists, **read it first**: it may list changes from an earlier session that are still active.
+
+**Format:** see [`references/change-log-template.md`](references/change-log-template.md). Per change: number, date/time, router model, menu path, setting, old value, new value, reason, measurement before/after, status.
+
+**Order, for every change:**
+
+1. Read the current value from the panel and write the entry with status `pending`, **before** clicking save.
+2. Apply the change (after the person's OK).
+3. Reload the panel page and confirm the new value stuck. Set status `active`.
+4. Re-measure, write the result into the entry, then set status `kept` or roll it back.
+
+**Never write passwords into the log.** For a Wi-Fi password write `set by user (not recorded)`.
+
+**When the person asks to undo** ("undo", "roll back", "geri al", "eski haline getir"):
+
+| Request | What to do |
+|---|---|
+| Undo the last change | The newest entry with status `active` or `kept` |
+| Undo #N | That entry only. Warn if a later change depends on it (e.g. a rule under a switch). |
+| Undo everything | All `active` / `kept` entries, **newest first** |
+
+For each rollback:
+
+1. List exactly what will be restored (setting: current value → old value) and wait for a yes.
+2. Restore the **old value from the log**. Don't rely on memory or the router's "defaults".
+   - For something that was **created** (a new SSID, a QoS rule), roll back by disabling or deleting it, not by "restoring" a value.
+   - If a switch and a rule were changed separately, restore them in reverse order (switch first, then rule).
+3. Reload the panel and confirm the old value is back.
+4. Re-measure, and set the entry's status to `rolled back` with the date.
+5. If the panel no longer accepts the old value, or the menu moved: stop and tell the person. Never improvise a different value.
+
+**Last resort:** restoring the configuration backup from step 2. This usually reboots the router and replaces *all* settings, so do it only on an explicit request.
+
+At the end of a session, tell the person where the log is and that they can say "undo" at any time later.
 
 ## Step 3 — Choose fixes by symptom
 
@@ -91,11 +131,12 @@ Plain rate limiting ("traffic shaping", "bandwidth control") often just moves th
 
 1. Re-run the same measurements as Step 1. For Wi-Fi changes, the device may need to reconnect (toggle Wi-Fi) first.
 2. Show a before/after table.
-3. Roll back anything that didn't clearly help. Restore the exact old values from your notes.
+3. Roll back anything that didn't clearly help, following *Change log & rollback*.
 4. Finish with:
    - what was changed and is still in place, with how to undo each one
    - what was tried and rolled back
    - what is left for the person to do (TV menu steps, forgetting the old network, etc.)
+   - where the change log is, and that saying "undo" later will restore it
 
 Close any browser tabs you opened.
 
