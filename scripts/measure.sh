@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Compare DNS resolvers and run a speed / latency test.
-# Usage: ./measure.sh [extra-dns-server ...]
+# Usage: bash scripts/measure.sh [isp-dns-server ...]
 # DNS karşılaştırması ve hız/gecikme testi yapar.
 
 set -u
@@ -8,7 +8,7 @@ set -u
 ROUTER="$(route -n get default 2>/dev/null | awk '/gateway/{print $2}')"
 [ -z "$ROUTER" ] && ROUTER="$(ip route 2>/dev/null | awk '/default/{print $3; exit}')"
 
-SERVERS=("$ROUTER" 193.192.98.8 1.1.1.1 8.8.8.8 9.9.9.9 "$@")
+SERVERS=("$ROUTER" "$@" 1.1.1.1 8.8.8.8 9.9.9.9)
 DOMAINS=(google.com youtube.com instagram.com wikipedia.org netflix.com)
 
 echo "== DNS lookup time (ms), median of ${#DOMAINS[@]} domains =="
@@ -27,8 +27,7 @@ else
     median=$(printf '%s\n' "${times[@]}" | grep -E '^[0-9]+$' | sort -n | awk '{a[NR]=$1} END{if(NR) print a[int((NR+1)/2)]; else print "n/a"}')
     printf '%-16s %6s ms   (%s)\n' "$s" "$median" "${times[*]}"
   done
-  echo "Note: the router and the ISP resolver (193.192.98.8 = Türk Telekom) are listed first;"
-  echo "      edit SERVERS in this script for another ISP."
+  echo "Note: first line = your router. Pass your ISP's resolver as an argument to compare it too."
 fi
 
 echo
